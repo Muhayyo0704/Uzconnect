@@ -1,437 +1,3 @@
-/* ================= ASOSIY O'ZGARUVCHILAR VA SOZLAMALAR ================= */
-:root {
-  --bg-dark: #090b10;
-  --bg-gradient: radial-gradient(circle at 15% 15%, #161b2e 0%, #090b10 60%);
-  --glass-bg: rgba(22, 27, 42, 0.65);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --primary: #6366f1;
-  --primary-glow: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-  --instagram-ring: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --danger: #ef4444;
-  --success: #10b981;
-  --radius-lg: 20px;
-  --radius-md: 14px;
-  --radius-sm: 10px;
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-body {
-  background: var(--bg-dark);
-  background-image: var(--bg-gradient);
-  color: var(--text-main);
-  height: 100vh;
-  overflow: hidden;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.glass-effect {
-  background: var(--glass-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--glass-border);
-}
-
-/* Maxsus chiroyli skrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-/* ================= 1. GMAIL KIRISH VA TASDIQLASH OYNASI ================= */
-.auth-container {
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: radial-gradient(circle at 50% 30%, rgba(99, 102, 241, 0.18), transparent 60%);
-}
-
-.auth-card {
-  width: 100%;
-  max-width: 420px;
-  padding: 40px 32px;
-  border-radius: 28px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
-  text-align: center;
-}
-
-.brand-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.brand-logo i {
-  font-size: 38px;
-  background: var(--primary-glow);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.brand-logo h1 {
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-}
-
-.auth-subtitle {
-  color: var(--text-muted);
-  font-size: 14px;
-  margin-bottom: 28px;
-  line-height: 1.5;
-}
-
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.input-group {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.input-group i {
-  position: absolute;
-  left: 16px;
-  color: var(--text-muted);
-  font-size: 19px;
-}
-
-.input-group input,
-.otp-inputs input,
-.modal-card input,
-.modal-card select {
-  width: 100%;
-  padding: 14px 16px 14px 46px;
-  background: rgba(15, 19, 31, 0.8);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  color: var(--text-main);
-  font-size: 14px;
-  outline: none;
-  transition: 0.25s;
-}
-
-.otp-inputs input {
-  padding: 16px;
-  text-align: center;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 8px;
-}
-
-.input-group input:focus,
-.otp-inputs input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-}
-
-.btn-primary {
-  background: var(--primary-glow);
-  color: white;
-  border: none;
-  padding: 14px 20px;
-  border-radius: var(--radius-md);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.5);
-}
-
-.btn-link {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 13px;
-  cursor: pointer;
-  margin-top: 6px;
-}
-.btn-link:hover {
-  color: var(--text-main);
-  text-decoration: underline;
-}
-
-/* ================= 2. ASOSIY ILOVA TUZILMASI ================= */
-.app-layout {
-  display: flex;
-  height: 100vh;
-  width: 100vw;
-}
-
-/* Chap ingichka navigatsiya paneli */
-.nav-rail {
-  width: 72px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px 0;
-  border-right: 1px solid var(--glass-border);
-  z-index: 10;
-}
-
-.mini-logo i {
-  font-size: 32px;
-  background: var(--primary-glow);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.rail-menu, .rail-bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  align-items: center;
-}
-
-.nav-btn {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 22px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: 0.2s;
-}
-
-.nav-btn:hover, .nav-btn.active {
-  background: rgba(99, 102, 241, 0.18);
-  color: #a5b4fc;
-}
-
-.user-avatar, .avatar-circle {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--primary-glow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 16px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-/* Chatlar va Guruhlar ro'yxati paneli */
-.sidebar-panel {
-  width: 340px;
-  background: rgba(13, 17, 28, 0.85);
-  border-right: 1px solid var(--glass-border);
-  display: flex;
-  flex-direction: column;
-  padding: 18px;
-}
-
-.sidebar-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.sidebar-header h2 {
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.header-actions button {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid var(--glass-border);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-main);
-  font-size: 18px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.header-actions button:hover {
-  background: var(--primary);
-}
-
-.search-box {
-  position: relative;
-  margin-bottom: 14px;
-}
-
-.search-box i {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-muted);
-}
-
-.search-box input {
-  width: 100%;
-  padding: 11px 14px 11px 40px;
-  border-radius: 12px;
-  border: 1px solid var(--glass-border);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-main);
-  font-size: 13px;
-  outline: none;
-}
-
-.filter-tabs {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 14px;
-  overflow-x: auto;
-}
-
-.filter-chip {
-  padding: 6px 12px;
-  border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 12px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.filter-chip.active {
-  background: var(--primary);
-  color: white;
-  border-color: var(--primary);
-}
-
-.chat-list {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.chat-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 14px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.chat-item:hover, .chat-item.active {
-  background: rgba(99, 102, 241, 0.14);
-}
-
-.chat-item-info {
-  flex: 1;
-  overflow: hidden;
-}
-
-.chat-item-info h4 {
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 3px;
-}
-
-.chat-item-info p {
-  font-size: 12px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ================= MARKAZIY ISH OYNASI ================= */
-.workspace {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  overflow: hidden;
-}
-
-/* Instagram uslubidagi Storylar paneli */
-.stories-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 24px;
-  border-bottom: 1px solid var(--glass-border);
-  background: rgba(13, 17, 28, 0.5);
-  overflow-x: auto;
-}
-
-.story-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  min-width: 66px;
-}
-
-.story-ring {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  padding: 2.5px;
-  background: var(--instagram-ring);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.add-story .story-ring {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1.5px dashed var(--primary);
-  font-size: 20px;
-}
-
 .story-inner {
   width: 100%;
   height: 100%;
@@ -536,4 +102,281 @@ body {
 
 .message-bubble.incoming {
   align-self: flex-start;
+  background: rgba(30, 41, 59, 0.85);
+  border-bottom-left-radius: 4px;
+}
 
+.message-bubble.outgoing {
+  align-self: flex-end;
+  background: var(--primary-glow);
+  border-bottom-right-radius: 4px;
+}
+
+.msg-sender {
+  font-size: 11px;
+  font-weight: 700;
+  color: #a5b4fc;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.msg-time {
+  font-size: 10px;
+  opacity: 0.7;
+  display: block;
+  text-align: right;
+  margin-top: 4px;
+}
+
+/* Emoji va GIF paneli */
+.media-picker {
+  margin: 0 24px 10px;
+  background: #151b2b;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 12px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.picker-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--glass-border);
+  padding-bottom: 8px;
+}
+
+.picker-tab {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.picker-tab.active {
+  background: var(--primary);
+  color: white;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 8px;
+}
+
+/* Xabar yozish paneli */
+.chat-input-bar {
+  padding: 14px 24px;
+  border-top: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(13, 17, 28, 0.7);
+}
+
+.chat-input-bar button, .icon-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: 0.2s;
+}
+
+.chat-input-bar button:hover, .icon-btn:hover {
+  color: var(--text-main);
+}
+
+.chat-input-bar input[type="text"] {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 24px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  outline: none;
+}
+
+.chat-input-bar .send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary-glow);
+  color: white;
+  justify-content: center;
+}
+
+/* ================= IJTIMOIY LENTA (POSTLAR) ================= */
+#tab-feed {
+  padding: 24px;
+  overflow-y: auto;
+  gap: 20px;
+}
+
+.create-post-box {
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+}
+
+.create-post-box textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-size: 15px;
+  resize: none;
+  height: 75px;
+  outline: none;
+}
+
+.post-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-main);
+  border: 1px solid var(--glass-border);
+}
+
+.feed-list {
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.post-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+/* ================= 5 KISHILIK JONLI EFIR (ZOOM USLUBI) ================= */
+#tab-live {
+  padding: 24px;
+  justify-content: space-between;
+}
+
+.live-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.text-red {
+  color: var(--danger);
+}
+
+.video-grid-5 {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.video-slot {
+  position: relative;
+  background: #0f1524;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-slot video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.participant-badge {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.live-controls {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.control-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.control-btn.danger {
+  background: var(--danger);
+}
+
+/* ================= MODAL OYNA ================= */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-card {
+  width: 90%;
+  max-width: 400px;
+  padding: 28px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-card input, .modal-card select {
+  padding-left: 16px;
+}
+
+@media (max-width: 768px) {
+  .sidebar-panel {
+    width: 100%;
+  }
+  .workspace {
+    display: none;
+  }
+}

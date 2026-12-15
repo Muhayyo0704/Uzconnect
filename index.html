@@ -4,14 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Uzconnect — Zamonaviy Ijtimoiy Tarmoq va Messenjer</title>
-  <!-- Zamonaviy shrift va ikonkalar (Phosphor Icons) -->
   <link href="https://googleapis.com" rel="stylesheet">
   <script src="https://unpkg.com"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- ================= 1. GMAIL ORQALI KIRISH VA TASDIQLASH OYNASI ================= -->
+  <!-- 1. GMAIL ORQALI KIRISH VA TASDIQLASH OYNASI -->
   <section id="auth-screen" class="auth-container">
     <div class="auth-card glass-effect">
       <div class="brand-logo">
@@ -20,7 +19,6 @@
       </div>
       <p class="auth-subtitle">Yangi avlod muloqot, jonli efir va hamjamiyat platformasi</p>
 
-      <!-- 1-bosqich: Ism, Familiya va Gmail kiritish -->
       <form id="register-form" class="auth-form">
         <div class="input-group">
           <i class="ph ph-user"></i>
@@ -40,7 +38,6 @@
         </button>
       </form>
 
-      <!-- 2-bosqich: Gmailga kelgan 6 xonali kodni kiritish -->
       <form id="verify-form" class="auth-form hidden">
         <p class="verify-info">Tasdiqlash kodi <strong id="display-email"></strong> manziliga yuborildi.</p>
         <div class="otp-inputs">
@@ -55,10 +52,8 @@
     </div>
   </section>
 
-  <!-- ================= 2. ASOSIY ILOVA INTERFEYSI ================= -->
+  <!-- 2. ASOSIY ILOVA INTERFEYSI -->
   <main id="app-screen" class="app-layout hidden">
-    
-    <!-- CHAP SIDEBAR: Navigatsiya va Profil -->
     <aside class="nav-rail glass-effect">
       <div class="rail-top">
         <div class="mini-logo" title="Uzconnect">
@@ -84,7 +79,6 @@
       </div>
     </aside>
 
-    <!-- RO'YXAT PANELI: Chatlar, Guruhlar, Kanallar va Qidiruv -->
     <section class="sidebar-panel">
       <header class="sidebar-header">
         <h2>Uzconnect</h2>
@@ -94,13 +88,11 @@
         </div>
       </header>
 
-      <!-- Qidiruv -->
       <div class="search-box">
         <i class="ph ph-magnifying-glass"></i>
         <input type="text" id="search-input" placeholder="Odamlar, guruh yoki kanallarni izlash...">
       </div>
 
-      <!-- Filtrlash (Barchasi, Shaxsiy, Guruhlar, Kanallar) -->
       <div class="filter-tabs">
         <button class="filter-chip active" data-filter="all">Barchasi</button>
         <button class="filter-chip" data-filter="private">Shaxsiy</button>
@@ -108,25 +100,17 @@
         <button class="filter-chip" data-filter="channel">Kanallar</button>
       </div>
 
-      <!-- Chatlar ro'yxati -->
-      <div id="chat-list" class="chat-list">
-        <!-- JavaScript orqali dinamik to'ldiriladi -->
-      </div>
+      <div id="chat-list" class="chat-list"></div>
     </section>
 
-    <!-- MARKAZIY OYNA: Chat / Lenta / Jonli Efir -->
     <section class="workspace">
-
-      <!-- STORYLAR PANELI (Instagram uslubida, 1.5 minutgacha video) -->
       <div class="stories-bar">
         <div class="story-item add-story" id="add-story-btn">
           <div class="story-ring"><i class="ph ph-plus"></i></div>
           <span>Story qo‘shish</span>
           <input type="file" id="story-upload" accept="image/*,video/*" hidden>
         </div>
-        <div id="stories-container" class="stories-list">
-          <!-- Foydalanuvchilar storylari shu yerda chiqadi -->
-        </div>
+        <div id="stories-container" class="stories-list"></div>
       </div>
 
       <!-- A) CHAT OYNASI -->
@@ -146,12 +130,8 @@
           </div>
         </header>
 
-        <!-- Xabarlar maydoni -->
-        <div id="messages-area" class="messages-area">
-          <!-- Xabarlar shu yerga tushadi -->
-        </div>
+        <div id="messages-area" class="messages-area"></div>
 
-        <!-- Maxsus Uzconnect Emoji va GIF paneli -->
         <div id="media-picker" class="media-picker hidden">
           <div class="picker-tabs">
             <button class="picker-tab active" data-picker="emojis">Emojilar</button>
@@ -160,7 +140,6 @@
           <div id="picker-content" class="picker-grid"></div>
         </div>
 
-        <!-- Xabar yozish paneli -->
         <footer class="chat-input-bar">
           <button id="toggle-picker-btn" title="Emoji va Uzconnect GIF"><i class="ph ph-smiley"></i></button>
           <label for="chat-media-upload" class="icon-btn" title="Rasm yoki Video (1.5 daqiqagacha)">
@@ -173,7 +152,7 @@
         </footer>
       </div>
 
-      <!-- B) IJTIMOIY LENTA (Postlar, Like, Obuna) -->
+      <!-- B) IJTIMOIY LENTA -->
       <div id="tab-feed" class="tab-content hidden">
         <div class="create-post-box glass-effect">
           <textarea id="post-text" placeholder="Nimalar yangilik? Fikrlaringizni ulashing..."></textarea>
@@ -185,12 +164,10 @@
             <button id="publish-post-btn" class="btn-primary">Ulashish</button>
           </div>
         </div>
-        <div id="feed-posts-container" class="feed-list">
-          <!-- Postlar shu yerda chiqadi -->
-        </div>
+        <div id="feed-posts-container" class="feed-list"></div>
       </div>
 
-      <!-- C) JONLI EFIR VA ZOOM XONASI (4-5 kishi bir vaqtda) -->
+      <!-- C) JONLI EFIR VA ZOOM XONASI -->
       <div id="tab-live" class="tab-content hidden">
         <div class="live-header">
           <h3><i class="ph-fill ph-broadcast text-red"></i> Jonli Efir va Video Konferensiya (5 kishigacha)</h3>
@@ -201,7 +178,6 @@
             <video id="local-video" autoplay muted playsinline></video>
             <span class="participant-badge">Siz (Efirda)</span>
           </div>
-          <!-- Boshqa 4 ta ishtirokchi oynasi JS orqali qo'shiladi -->
         </div>
         <div class="live-controls">
           <button id="toggle-mic-btn" class="control-btn"><i class="ph ph-microphone"></i></button>
@@ -209,11 +185,10 @@
           <button id="leave-live-btn" class="control-btn danger"><i class="ph ph-phone-disconnect"></i></button>
         </div>
       </div>
-
     </section>
   </main>
 
-  <!-- ================= 3. MODAL: YANGI GURUH YOKI KANAL OCHISH ================= -->
+  <!-- 3. MODAL: YANGI GURUH YOKI KANAL OCHISH -->
   <div id="community-modal" class="modal hidden">
     <div class="modal-card glass-effect">
       <h3>Yangi Guruh yoki Kanal yaratish</h3>
@@ -221,4 +196,16 @@
         <option value="group">Guruh (Hamma yoza oladi)</option>
         <option value="channel">Kanal (Faqat admin yozadi, obuna bo‘lish mumkin)</option>
       </select>
+      <input type="text" id="community-name" placeholder="Guruh yoki kanal nomini kiriting">
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="close-modal-btn" class="btn-secondary">Bekor qilish</button>
+        <button id="save-community-btn" class="btn-primary">Yaratish</button>
+      </div>
+    </div>
+  </div>
 
+  <!-- EmailJS to'liq SDK va asosiy skript -->
+  <script type="text/javascript" src="https://jsdelivr.net"></script>
+  <script src="script.js"></script>
+</body>
+</html>

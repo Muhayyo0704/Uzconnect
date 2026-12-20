@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load static %}
+{% block bodyclass %}{% if current %}in-chat{% endif %}{% endblock %}
+{% block body %}<div id="shell">
+{% include "_dock.html" with active="chat" %}
+<aside id="side">
+  <header class="sh"><div class="brand">uz<b>connect</b></div><span class="who">@{{ request.user.username }}</span></header>
+  <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Login bo'yicha odam topish..." autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <div id="res"></div>
+  <div id="stories" class="stories" aria-label="Hikoyalar"></div>
+  <div id="rooms">{% for it in items %}
+    <a class="room" data-room="{{ it.room.id }}" href="{% url 'room' it.room.id %}"{% if current and it.room.id == current.id %} aria-current="page"{% endif %}>
+      <div class="av">{{ it.title|slice:":1"|upper }}</div>
+      <div class="ri"><b>{{ it.title }}</b><small>{% if it.last %}{{ it.last.sender.username }}: {% if it.last.text %}{{ it.last.text|truncatechars:34 }}{% else %}📷 Rasm{% endif %}{% else %}Hali xabar yo'q{% endif %}</small></div>
+      {% if it.unread %}<span class="badge">{{ it.unread }}</span>{% endif %}
+    </a>{% endfor %}
+  </div>
+  <details class="newg"><summary><svg class="i"><use href="#i-users"/></svg> Yangi guruh</summary>
+    <form method="post" action="{% url 'group' %}">{% csrf_token %}
+      <input name="name" placeholder="Guruh nomi" required>
+      <input name="members" placeholder="Loginlar, vergul bilan" autocapitalize="none">
+      <button class="btn">Yaratish</button></form></details>
+</aside>
+<main id="main">{% if current %}
+  <header class="mh"><a href="{% url 'home' %}" id="back" class="ico" aria-label="Orqaga"><svg class="i"><use href="#i-back"/></svg></a>
+    <div class="av">{{ title|slice:":1"|upper }}</div>
+    <div class="ti"><b>{{ title }}</b><small id="typing"></small></div>
+    {% if peer %}<div class="acts">
+      <button class="ico" data-call="audio" data-id="{{ peer.id }}" data-name="{{ peer.name }}" aria-label="Ovozli qo'ng'iroq"><svg class="i"><use href="#i-phone"/></svg></button>
+      <button class="ico" data-call="video" data-id="{{ peer.id }}" data-name="{{ peer.name }}" aria-label="Video qo'ng'iroq"><svg class="i"><use href="#i-video"/></svg></button>
+    </div>{% endif %}</header>
+  <div id="msgs" data-me="{{ request.user.username }}" data-group="{{ current.is_group|yesno:'1,0' }}">{% for m in msgs %}
+    <div class="m {% if m.sender_id == request.user.id %}me{% endif %}">{% if current.is_group and m.sender_id != request.user.id %}<small>{{ m.sender.username }}</small>{% endif %}{% if m.has_image %}<img src="{% url 'img' m.id %}" loading="lazy" alt="Rasm" onclick="window.open(this.src)">{% endif %}{% if m.text %}<span>{{ m.text }}</span>{% endif %}<time>{{ m.created|time:"H:i" }}</time></div>{% endfor %}</div>
+  <form id="f"><label class="att ico" title="Rasm yuborish"><svg class="i"><use href="#i-clip"/></svg><input type="file" id="file" accept="image/*" hidden></label>
+    <input id="t" autocomplete="off" placeholder="Xabar yozing..." enterkeyhint="send"><button class="send" aria-label="Yuborish"><svg class="i"><use href="#i-send"/></svg></button></form>
+  <script>window.ROOM={{ current.id }};</script>
+{% else %}<div class="empty"><h2>Salom, @{{ request.user.username }}!</h2><p>Chap tomondan chatni tanlang yoki loginini yozib odam toping.</p></div>{% endif %}
+</main></div>{% endblock %}
+{% block scripts %}<script src="{% static 'app.js' %}"></script><script src="{% static 'call.js' %}"></script><script src="{% static 'stories.js' %}"></script><script src="{% static 'chat.js' %}"></script>{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load static %}{% block title %}Jonli efir — UzConnect{% endblock %}
+{% block bodyclass %}solo{% endblock %}
+{% block body %}<div id="shell">
+{% include "_dock.html" with active="live" %}
+<main class="page">
+  <header class="sh"><div class="brand">jonli <b>efir</b></div><span class="who">@{{ request.user.username }}</span></header>
+  <form class="lstart" method="post" action="{% url 'live_start' %}">{% csrf_token %}
+    <input name="title" maxlength="80" placeholder="Efir mavzusi (ixtiyoriy)">
+    <button class="btn live"><svg class="i"><use href="#i-live"/></svg> Efirni boshlash</button></form>
+  <h2 class="sec">Hozir efirda</h2>
+  <div class="lgrid">{% for l in lives %}
+    <a class="lcard" href="{% url 'live_room' l.id %}"><div class="av">{{ l.host.username|slice:":1"|upper }}</div>
+      <div class="ri"><b>{{ l.title }}</b><small>@{{ l.host.username }}</small></div><span class="pill live">LIVE</span></a>
+  {% empty %}<div class="empty small"><p>Hozircha hech kim efirda emas.<br>Birinchi bo'lib efir boshlang!</p></div>{% endfor %}</div>
+</main></div>{% endblock %}
+{% block scripts %}<script src="{% static 'app.js' %}"></script><script src="{% static 'call.js' %}"></script><script src="{% static 'stories.js' %}"></script>{% endblock %}

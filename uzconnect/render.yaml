@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: uzconnect
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && daphne -b 0.0.0.0 -p $PORT --proxy-headers uzconnect.asgi:application
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: uzconnect-db
+          property: connectionString
+databases:
+  - name: uzconnect-db
+    plan: free

@@ -1,8 +1,0 @@
-{% extends "base.html" %}{% block title %}Ro'yxatdan o'tish — UzConnect{% endblock %}{% block bodyclass %}auth{% endblock %}
-{% block body %}<form method="post" class="card">{% csrf_token %}
-  <div class="brand big">uz<b>connect</b></div><p>Yangi hisob yarating. Do'stlaringiz sizni loginingiz bilan topadi.</p>
-  {% for f in form %}{% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}{% endfor %}
-  <input name="username" placeholder="Login (harf, raqam)" autocapitalize="none" spellcheck="false" required autofocus>
-  <input name="password1" type="password" placeholder="Parol (kamida 6 belgi)" autocomplete="new-password" required>
-  <input name="password2" type="password" placeholder="Parolni takrorlang" autocomplete="new-password" required>
-  <button class="btn">Ro'yxatdan o'tish</button><a href="{% url 'login' %}">Hisobim bor</a></form>{% endblock %}

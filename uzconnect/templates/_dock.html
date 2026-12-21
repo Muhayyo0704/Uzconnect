@@ -1,7 +1,0 @@
-<nav class="dock" aria-label="Asosiy menyu">
-  <a class="logo" href="{% url 'home' %}" aria-label="UzConnect"><i>U</i></a>
-  <a class="nv {% if active == 'chat' %}on{% endif %}" href="{% url 'home' %}"><svg class="i"><use href="#i-chat"/></svg><span>Chatlar</span></a>
-  <button class="nv add" id="addstory" type="button"><svg class="i"><use href="#i-plus"/></svg><span>Hikoya</span></button>
-  <a class="nv {% if active == 'live' %}on{% endif %}" href="{% url 'live_list' %}"><svg class="i"><use href="#i-live"/></svg><span>Efir</span></a>
-  <form class="out" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nv" title="Chiqish ({{ request.user.username }})"><svg class="i"><use href="#i-logout"/></svg><span>Chiqish</span></button></form>
-</nav>

@@ -1,7 +1,0 @@
-{% extends "base.html" %}{% block title %}Kirish — UzConnect{% endblock %}{% block bodyclass %}auth{% endblock %}
-{% block body %}<form method="post" class="card">{% csrf_token %}
-  <div class="brand big">uz<b>connect</b></div><p>Hisobingizga kiring</p>
-  {% if form.errors %}<div class="err">Login yoki parol noto'g'ri</div>{% endif %}
-  <input name="username" placeholder="Login" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
-  <input name="password" type="password" placeholder="Parol" autocomplete="current-password" required>
-  <button class="btn">Kirish</button><a href="{% url 'register' %}">Hisobingiz yo'qmi? Ro'yxatdan o'ting</a></form>{% endblock %}

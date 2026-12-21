@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UzConnect — Zamonaviy Messenger & Jonli Efir</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-badge">
+        <span class="dot g"></span><span class="dot b"></span><span class="dot r"></span>
+        <strong>UzConnect</strong>
+      </div>
+      <h1>Haqiqiy Aloqa. Zamonaviy Dunyo.</h1>
+      <p class="muted">Telegram kabi ID raqamlar, guruhlar, kanallar, Stories, aylana videolar va jonli efir.</p>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="active" onclick="switchAuthTab('login')">Kirish</button>
+        <button id="tabRegister" onclick="switchAuthTab('register')">Ro‘yxatdan o‘tish</button>
+      </div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <input id="loginIdentifier" type="text" placeholder="@username, UZ-100001 yoki telefon" required />
+        <input id="loginPassword" type="password" placeholder="Parol" required />
+        <button type="submit" class="btn-primary">Kirish</button>
+      </form>
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <input id="regName" type="text" placeholder="Ismingiz" required />
+        <input id="regUsername" type="text" placeholder="username (masalan: ali_uz)" required />
+        <input id="regPhone" type="text" placeholder="Telefon (ixtiyoriy)" />
+        <input id="regPassword" type="password" placeholder="Parol (kamida 6 belgi)" required />
+        <button type="submit" class="btn-primary">Hisob yaratish</button>
+      </form>
+      <div id="authError" class="error-text"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <div class="brand-pill">
+            <span class="dot g"></span><span class="dot b"></span><span class="dot r"></span>
+            <span>UzConnect</span>
+          </div>
+          <div class="top-actions">
+            <button class="icon-btn" title="Videolar (Dunyo/Do‘stlar)" onclick="openVideosModal()">🎬</button>
+            <button class="icon-btn" title="Guruh/Kanal yaratish" onclick="openCreateChatModal()">＋</button>
+            <button class="icon-btn" title="Sozlamalar" onclick="openSettingsModal()">⚙</button>
+          </div>
+        </div>
+        <div class="me-strip" id="meStrip"></div>
+        <div class="search-box">
+          <input id="searchInput" type="text" placeholder="ID, @username yoki chat qidirish..." oninput="filterChatsAndUsers()" />
+        </div>
+      </div>
+
+      <!-- STORIES BAR -->
+      <div class="stories-strip" id="storiesStrip"></div>
+
+      <!-- LIVE BANNERS -->
+      <div id="liveBannerList" class="live-banner-list"></div>
+
+      <!-- CHAT TABS -->
+      <div class="chat-filter-tabs">
+        <button class="active" data-filter="all" onclick="setChatFilter('all', this)">Barchasi</button>
+        <button data-filter="private" onclick="setChatFilter('private', this)">Chatlar</button>
+        <button data-filter="group" onclick="setChatFilter('group', this)">Guruhlar</button>
+        <button data-filter="channel" onclick="setChatFilter('channel', this)">Kanallar</button>
+      </div>
+
+      <!-- CHAT LIST -->
+      <div id="chatList" class="chat-list"></div>
+    </aside>
+
+    <!-- CHAT MAIN -->
+    <main class="chat-main" id="chatMain">
+      <div class="chat-header" id="chatHeader">
+        <button class="icon-btn mobile-only" onclick="toggleSidebar(true)">☰</button>
+        <div class="header-info" id="chatHeaderInfo">
+          <div class="header-title">Chat tanlang</div>
+          <div class="header-sub">Yoki yuqoridan guruh/kanal yarating</div>
+        </div>
+        <div class="header-actions" id="chatHeaderActions"></div>
+      </div>
+
+      <div id="messagesArea" class="messages-area">
+        <div class="empty-state">
+          <div class="empty-badge">UzConnect v2.0</div>
+          <p>Xabar yozish, 20s aylana video, ovozli xabar yoki jonli efir boshlash uchun chatni tanlang.</p>
+        </div>
+      </div>
+
+      <!-- COMPOSER -->
+      <div class="composer" id="composer">
+        <button class="icon-btn" title="Rasm/Video" onclick="document.getElementById('mediaFileInput').click()">📎</button>
+        <input id="mediaFileInput" type="file" accept="image/*,video/*,audio/*" class="hidden" onchange="handleFileUpload(event)" />
+        <button class="icon-btn" title="Emoji" onclick="toggleEmojiPicker()">😊</button>
+        <button class="icon-btn" title="GIF" onclick="sendGifPrompt()">GIF</button>
+        <button class="icon-btn" title="Lokatsiya" onclick="sendLocation()">📍</button>
+        <button class="icon-btn" id="voiceBtn" title="Ovozli xabar" onclick="toggleVoiceRecord()">🎤</button>
+        <button class="icon-btn circle-btn" title="20s Aylana Video" onclick="openCircleVideoModal()">⭕</button>
+        <input id="msgInput" type="text" placeholder="Xabar yozing..." onkeydown="if(event.key==='Enter') sendTextMessage()" />
+        <button class="btn-send" onclick="sendTextMessage()">➤</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- EMOJI POPOVER -->
+  <div id="emojiPopover" class="emoji-popover hidden"></div>
+
+  <!-- CREATE GROUP/CHANNEL MODAL -->
+  <div id="createChatModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Yangi Guruh yoki Kanal</h3>
+      <select id="newChatType">
+        <option value="group">Guruh (hamma yozadi, adminlar boshqaradi)</option>
+        <option value="channel">Kanal (faqat adminlar yozadi)</option>
+      </select>
+      <input id="newChatTitle" type="text" placeholder="Nomi" />
+      <input id="newChatDesc" type="text" placeholder="Tavsifi" />
+      <div id="newChatMembers" class="member-checklist"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal('createChatModal')">Bekor</button>
+        <button class="btn-primary" onclick="createGroupOrChannel()">Yaratish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Sozlamalar & Profil</h3>
+      <div id="myIdBadge" class="id-badge"></div>
+      <input id="setName" type="text" placeholder="Ismingiz" />
+      <input id="setBio" type="text" placeholder="Bio" />
+      <label class="check-row"><input id="setMirror" type="checkbox" /> Kamerani oynaviy aks ettirish (teskari emas)</label>
+      <label class="check-row"><input id="setHd" type="checkbox" checked /> HD tiniq video va ovoz kuchaytirgich</label>
+      <select id="setStoryVis">
+        <option value="public">Story standart: Butun dunyo</option>
+        <option value="friends">Story standart: Faqat do‘stlar</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="logout()">Chiqish</button>
+        <button class="btn-secondary" onclick="closeModal('settingsModal')">Yopish</button>
+        <button class="btn-primary" onclick="saveSettings()">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CIRCLE VIDEO (20s) MODAL -->
+  <div id="circleModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>20 soniyalik Aylana Video</h3>
+      <div class="circle-preview-wrap">
+        <canvas id="circleCanvas" width="320" height="320"></canvas>
+      </div>
+      <select id="circleEffect" onchange="currentEffect=this.value">
+        <option value="clear">UzConnect Tiniq (HD)</option>
+        <option value="beauty">Yuzni bezash (Beauty)</option>
+        <option value="snap_glow">UzSnap Quvnoq Effekt</option>
+        <option value="vivid">Yorqin Ranglar</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeCircleModal()">Yopish</button>
+        <button class="btn-primary" id="circleRecBtn" onclick="toggleCircleRecord()">Yozishni boshlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORY VIEWER & CREATOR MODAL -->
+  <div id="storyModal" class="modal hidden">
+    <div class="modal-card story-card">
+      <div class="story-top">
+        <span id="storyAuthor"></span>
+        <button class="icon-btn" onclick="closeStoryModal()">✕</button>
+      </div>
+      <div id="storyMediaBox" class="story-media-box"></div>
+      <p id="storyCaption" class="story-caption"></p>
+      <div class="story-viewers">
+        <strong>Ko‘rganlar:</strong>
+        <div id="storyViewersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="createStoryModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Yangi Story joylash</h3>
+      <input id="storyFileInput" type="file" accept="image/*,video/*" />
+      <input id="storyCaptionInput" type="text" placeholder="Izoh..." />
+      <select id="storyVisibility">
+        <option value="public">Butun dunyo ko‘rsin</option>
+        <option value="friends">Faqat do‘stlar ko‘rsin</option>
+      </select>
+      <select id="storyEffect">
+        <option value="clear">UzConnect Tiniq</option>
+        <option value="beauty">Yuzni bezash</option>
+        <option value="snap_glow">UzSnap Effekt</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal('createStoryModal')">Bekor</button>
+        <button class="btn-primary" onclick="publishStory()">Joylashtirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALL / LIVE STREAM MODAL -->
+  <div id="callModal" class="modal hidden">
+    <div class="modal-card call-card">
+      <div class="call-header">
+        <h3 id="callTitle">Video Qo‘ng‘iroq / Jonli Efir</h3>
+        <select id="liveEffectSelect" onchange="currentEffect=this.value">
+          <option value="clear">UzConnect Tiniq (HD)</option>
+          <option value="beauty">Yuzni bezash (Beauty)</option>
+          <option value="snap_glow">UzSnap Quvnoq Effekt</option>
+          <option value="vivid">Yorqin Ranglar</option>
+        </select>
+      </div>
+      <div class="video-grid">
+        <div class="video-box">
+          <span class="video-label">Siz (Tiniq / To‘g‘rilangan)</span>
+          <canvas id="localProcessedCanvas" width="480" height="360"></canvas>
+        </div>
+        <div class="video-box">
+          <span class="video-label">Suhbatdosh / Efir</span>
+          <video id="remoteVideo" autoplay playsinline></video>
+        </div>
+      </div>
+      <div id="liveChatBox" class="live-chat-box hidden">
+        <div id="liveChatMessages" class="live-chat-msgs"></div>
+        <div class="live-chat-input">
+          <input id="liveChatInput" type="text" placeholder="Efirda yozish..." />
+          <button class="btn-primary" onclick="sendLiveChat()">Yuborish</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="toggleMute()">🎙 Mik</button>
+        <button class="btn-secondary" onclick="toggleMirror()">↔ Teskari/To‘g‘ri</button>
+        <button class="btn-danger" onclick="endCallOrLive()">Tugatish</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- PUBLIC / FRIENDS VIDEOS MODAL -->
+  <div id="videosModal" class="modal hidden">
+    <div class="modal-card call-card">
+      <div class="call-header">
+        <h3>UzConnect Videolar (Butun dunyo / Do‘stlar)</h3>
+        <button class="icon-btn" onclick="closeModal('videosModal')">✕</button>
+      </div>
+      <div class="chat-filter-tabs" style="padding:0 0 10px 0;">
+        <button id="vidTabPublic" class="active" onclick="switchVideoScope('public')">Butun dunyo</button>
+        <button id="vidTabFriends" onclick="switchVideoScope('friends')">Do‘stlar</button>
+        <button onclick="document.getElementById('uploadVideoModal').classList.remove('hidden')">＋ Video joylash</button>
+      </div>
+      <div id="videosFeedList" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </div>
+  </div>
+
+  <div id="uploadVideoModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Video joylash</h3>
+      <input id="videoFileInput" type="file" accept="video/*" />
+      <input id="videoTitleInput" type="text" placeholder="Video sarlavhasi..." />
+      <select id="videoVisibility">
+        <option value="public">Butun dunyo ko‘rsin</option>
+        <option value="friends">Faqat do‘stlar ko‘rsin</option>
+      </select>
+      <select id="videoEffect">
+        <option value="clear">UzConnect Tiniq (HD)</option>
+        <option value="beauty">Yuzni bezash (Beauty)</option>
+        <option value="snap_glow">UzSnap Quvnoq Effekt</option>
+        <option value="vivid">Yorqin Ranglar</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal('uploadVideoModal')">Bekor</button>
+        <button class="btn-primary" onclick="publishVideo()">Joylashtirish</button>
+      </div>
+    </div>
+  </div>
+
+  <video id="rawCamVideo" autoplay playsinline muted class="hidden"></video>
+
+  <script src="/app.js"></script>
+</body>
+</html>

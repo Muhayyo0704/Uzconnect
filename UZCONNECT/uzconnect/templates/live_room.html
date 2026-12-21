@@ -1,0 +1,44 @@
+<!doctype html><html lang="uz"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="stylesheet" href="/static/style.css">
+<title>Jonli Efir — UzConnect</title></head>
+<body class="livepage">
+  <div id="live" data-id="{{ live_id }}" data-host="{{ is_host }}" data-user="{{ request.user.username }}">
+    <video id="v" class="fx-clear" autoplay playsinline></video>
+    <div class="live-top">
+      <span class="pill live">LIVE</span>
+      <span class="pill">❤ <b id="lk">0</b></span>
+      <span class="pill">👁 <b id="vc">1</b></span>
+      <span class="pill" id="ltime" hidden></span>
+      <select id="fxSelect" class="pill">
+        <option value="fx-clear">Tiniq</option>
+        <option value="fx-beauty">Yuzni bezatish</option>
+        <option value="fx-vivid">Yorqin</option>
+        <option value="fx-warm">Issiq</option>
+      </select>
+      <a class="pill" href="/live/">Chiqish</a>
+    </div>
+    <div id="lstate" class="lstate" hidden></div>
+    <div id="hearts" class="hearts"></div>
+    <div class="lbottom">
+      <div id="lchat" class="lchat"></div>
+      <form id="lf" class="lform">
+        <input id="lt" placeholder="Izoh yozing...">
+        <button class="btn" type="submit">➤</button>
+        <button class="ico" id="bheart" type="button">❤</button>
+        {% if is_host %}
+          <button class="ico" id="bmic" type="button">🎤</button>
+          <button class="ico" id="bcam" type="button">📷</button>
+          <button class="ico" id="bflip" type="button">🔄</button>
+          <button class="ico danger" id="bend" type="button">⏹</button>
+        {% else %}
+          <button class="ico" id="bunmute" type="button">🔊</button>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+  <script>window.CSRF="{{ csrf_token }}";</script>
+  <script src="/static/live.js"></script>
+</body></html>

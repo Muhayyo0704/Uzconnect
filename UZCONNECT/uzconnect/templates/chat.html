@@ -1,0 +1,191 @@
+<!doctype html><html lang="uz" data-theme="{{ profile.theme|default:'auto' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="stylesheet" href="/static/style.css">
+<title>UzConnect</title></head>
+<body>
+  <div class="flag-bar"></div>
+  <div id="shell">
+    
+<nav class="dock">
+  <a class="logo" href="/"><i>UC</i></a>
+  <a class="nv {% if True %}on{% endif %}" href="/"><span>Chat</span></a>
+  <a class="nv {% if active == 'videos' %}on{% endif %}" href="/videos/"><span>20s Video</span></a>
+  <a class="nv {% if active == 'live' %}on{% endif %}" href="/live/"><span>Efir</span></a>
+  <a class="nv {% if active == 'settings' %}on{% endif %}" href="/settings/"><span>Sozlama</span></a>
+  <a class="nv" href="/logout/"><span>Chiqish</span></a>
+</nav>
+
+    <aside id="side">
+      <div class="sh">
+        <div>
+          <b class="brand-txt">UzConnect</b>
+          <small class="id-chip">{{ profile.uc_id }}</small>
+        </div>
+        <button class="pill" id="openCreateRoom" type="button">+ Guruh/Kanal</button>
+      </div>
+      <label class="search"><input id="q" type="search" placeholder="@login yoki UZ-ID qidirish..."></label>
+      <div id="res"></div>
+      <div class="stories-bar">
+        <div id="stories" class="stories"></div>
+        <button id="addstory" class="btn sm" type="button">+ Story</button>
+      </div>
+      <div id="rooms" class="rooms">
+        {% for r in rooms %}
+          <a class="room-item {% if room and room.slug == r.slug %}active{% endif %}" data-room="{{ r.slug }}" href="/r/{{ r.slug }}/">
+            <span class="av sm">{{ r.title|slice:":1"|upper }}</span>
+            <span class="rmeta">
+              <b>{{ r.title }}</b>
+              <small>{{ r.get_kind_display }}</small>
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <main id="main">
+      <header class="mh">
+        <div class="ti">
+          {% if room %}
+            <b id="roomTitle">{{ room.title }}</b>
+            <small id="typing">{{ room.get_kind_display }} • ID: {{ room.slug }}</small>
+          {% else %}
+            <b id="roomTitle">UzConnect</b>
+            <small>Chatni tanlang</small>
+          {% endif %}
+        </div>
+        <div class="hdr-actions">
+          {% if peer %}
+            <a class="pill" href="/profile/{{ peer.username }}/">Profil</a>
+            <a class="pill" href="/call/{{ room.slug }}/?mode=audio">Audio qo‘ng‘iroq</a>
+            <a class="pill ok" href="/call/{{ room.slug }}/?mode=video">HD Video qo‘ng‘iroq</a>
+          {% endif %}
+          {% if room %}
+            <button class="pill ok" id="openAddMember" type="button">+ A’zo qo‘shish</button>
+          {% endif %}
+          {% if room and is_admin %}
+            <button class="pill" id="openAdminModal" type="button">Adminlar</button>
+          {% endif %}
+        </div>
+      </header>
+
+      <div id="msgs" class="msgs" data-me="{{ request.user.username }}" data-group="{% if room and room.kind != 'dm' %}1{% else %}0{% endif %}">
+        {% for m in messages_list %}
+          <div class="m {% if m.sender_id == request.user.id %}me{% endif %}" data-id="{{ m.id }}">
+            {% if room.kind != 'dm' and m.sender_id != request.user.id %}
+              <small><a href="/profile/{{ m.sender.username }}/">@{{ m.sender.username }}</a></small>
+            {% endif %}
+            {% if m.kind == 'image' and m.media %}
+              <img src="{{ m.media.url }}" alt="">
+            {% elif m.kind == 'gif' and m.media %}
+              <img src="{{ m.media.url }}" alt="GIF">
+            {% elif m.kind == 'video' and m.media %}
+              <video src="{{ m.media.url }}" controls playsinline></video>
+            {% elif m.kind == 'audio' and m.media %}
+              <audio src="{{ m.media.url }}" controls></audio>
+            {% elif m.kind == 'circle' and m.media %}
+              <video class="circle-note" src="{{ m.media.url }}" controls playsinline autoplay loop></video>
+            {% elif m.kind == 'location' and m.lat and m.lng %}
+              <a class="loc-card" target="_blank" rel="noopener" href="https://maps.google.com/?q={{ m.lat }},{{ m.lng }}">📍 Lokatsiya: {{ m.lat|floatformat:4 }}, {{ m.lng|floatformat:4 }}</a>
+            {% endif %}
+            {% if m.kind == 'file' and m.media %}
+              <a class="file-card" href="{{ m.media.url }}" download>📦 {{ m.media.name|slice:"11:" }} (Yuklab olish)</a>
+            {% endif %}
+            {% if m.text %}<span>{{ m.text }}</span>{% endif %}
+            <div class="m-foot">
+              <time>{{ m.created_at|date:"H:i" }}</time>
+              {% if m.sender_id == request.user.id or is_admin %}
+                <button class="del-msg" type="button" data-del="{{ m.id }}" title="O‘chirish">✕</button>
+              {% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty"><h2>UzConnect Tayyor</h2><p>Rasm, video, GIF, ovoz, lokatsiya va 20s aylana video yuboring.</p></div>
+        {% endfor %}
+      </div>
+
+      {% if room %}
+      <div id="emojiBar" class="emoji-bar" hidden>
+        <span>😀</span><span>😂</span><span>❤️</span><span>🔥</span><span>👍</span><span>🇺🇿</span><span>🎉</span><span>😍</span><span>🙏</span><span>🤩</span>
+      </div>
+      <form id="f" class="composer">
+        <input id="file" type="file" accept="image/*,video/*,audio/*,.gif,.zip,.rar,.7z,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.apk" hidden>
+        <button class="ico" type="button" id="btnEmoji" title="Emoji">😊</button>
+        <label class="ico" for="file" title="Rasm/Video/GIF">📎</label>
+        <button class="ico" type="button" id="btnVoice" title="Ovozli xabar">🎤</button>
+        <button class="ico" type="button" id="btnCircle" title="20s Aylana video">⭕</button>
+        <button class="ico" type="button" id="btnLoc" title="Lokatsiya">📍</button>
+        <input id="t" type="text" placeholder="Xabar yozing...">
+        <button class="send" type="submit">➤</button>
+      </form>
+      {% endif %}
+    </main>
+  </div>
+
+  <!-- Guruh / Kanal yaratish -->
+  <div id="createRoomModal" class="modal" hidden>
+    <form class="modal-card" method="post" action="/rooms/create/">
+      {% csrf_token %}
+      <h3>Yangi Guruh yoki Kanal</h3>
+      <input name="title" placeholder="Nomi" required>
+      <select name="kind">
+        <option value="group">Guruh (Telegram uslubida)</option>
+        <option value="channel">Kanal (faqat adminlar yozadi)</option>
+      </select>
+      <div class="row">
+        <button class="btn ghost" type="button" id="closeCreateRoom">Bekor</button>
+        <button class="btn" type="submit">Yaratish</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Admin boshqaruvi -->
+  {% if room and is_admin %}
+  <div id="adminModal" class="modal" hidden>
+    <div class="modal-card">
+      <h3>Adminlar va a’zolar</h3>
+      <div class="admin-form">
+        <input id="adminUser" placeholder="@login">
+        <select id="adminAction">
+          <option value="promote">Admin qilish</option>
+          <option value="demote">Adminlikdan olish</option>
+          <option value="kick">Guruhdan chiqarish</option>
+        </select>
+        <button class="btn" id="applyAdmin" type="button">Saqlash</button>
+      </div>
+      <button class="btn ghost" id="closeAdminModal" type="button">Yopish</button>
+    </div>
+  </div>
+  {% endif %}
+
+  
+  <!-- Kontaktlardan / Yaqinlarni guruh yoki kanalga qo'shish -->
+  {% if room %}
+  <div id="addMemberModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="row" style="justify-content:space-between">
+        <h3>Guruh / Kanalga qo‘shish</h3>
+        <button class="pill" id="btnPickContacts" type="button">📱 Kontaktlar</button>
+      </div>
+      <div class="row">
+        <input id="addMemberInput" placeholder="@login, UZ-100001 yoki telefon">
+        <button class="btn sm" id="addMemberSubmit" type="button">Qo‘shish</button>
+      </div>
+      <div id="contactsMatched" class="rooms"></div>
+      <button class="btn ghost" id="closeAddMember" type="button">Yopish</button>
+    </div>
+  </div>
+  {% endif %}
+
+  <script>
+    window.CSRF = "{{ csrf_token }}";
+    window.ME = { id: "{{ request.user.id }}", username: "{{ request.user.username }}", uc_id: "{{ profile.uc_id }}" };
+    window.ROOM = "{{ room.slug|default:'' }}";
+    window.IS_ADMIN = {% if is_admin %}true{% else %}false{% endif %};
+  </script>
+  <script src="/static/app.js"></script>
+  <script src="/static/chat.js"></script>
+  <script src="/static/stories.js"></script>
+</body></html>

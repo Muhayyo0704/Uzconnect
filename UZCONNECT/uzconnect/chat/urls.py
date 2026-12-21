@@ -1,0 +1,42 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("healthz", views.healthz, name="healthz"),
+    path("login/", views.login_view, name="login"),
+    path("register/", views.register_view, name="register"),
+    path("logout/", views.logout_view, name="logout"),
+    path("", views.home, name="home"),
+    path("r/<slug:slug>/", views.room_view, name="room"),
+    path("r/<slug:slug>/upload/", views.room_upload, name="room_upload"),
+    path("r/<slug:slug>/admin/", views.room_manage_admin, name="room_manage_admin"),
+    path("contacts/sync/", views.contacts_sync, name="contacts_sync"),
+    path("r/<slug:slug>/add-member/", views.room_add_member, name="room_add_member"),
+
+    path("rooms/create/", views.create_room, name="create_room"),
+    path("dm/<str:username>/", views.dm_open, name="dm_open"),
+    path("users/", views.users_search, name="users_search"),
+    path("presence/", views.presence, name="presence"),
+    path("avatar/<str:user_id>/", views.avatar_view, name="avatar_view"),
+    path("profile/<str:username>/", views.profile_view, name="profile_view"),
+    path("friend/<str:username>/toggle/", views.friend_toggle, name="friend_toggle"),
+    path("stories/", views.stories_list, name="stories_list"),
+    path("story/upload/", views.story_upload, name="story_upload"),
+    path("story/<str:uid>/media/", views.story_media, name="story_media"),
+    path("story/<str:uid>/seen/", views.story_seen, name="story_seen"),
+    path("story/<str:uid>/delete/", views.story_delete, name="story_delete"),
+    path("videos/", views.videos_page, name="videos_page"),
+    path("videos/upload/", views.video_upload, name="video_upload"),
+    path("videos/<str:uid>/like/", views.video_like, name="video_like"),
+    path("videos/<str:uid>/comment/", views.video_comment, name="video_comment"),
+    path("videos/<str:uid>/view/", views.video_view, name="video_view"),
+
+    path("live/", views.live_list, name="live_list"),
+    path("live/start/", views.live_start, name="live_start"),
+    path("live/<str:live_id>/", views.live_room, name="live_room"),
+    path("call/<slug:slug>/", views.call_room, name="call_room"),
+    path("settings/", views.settings_page, name="settings_page"),
+    path("settings/save/", views.settings_save, name="settings_save"),
+    path("settings/avatar/", views.settings_avatar, name="settings_avatar"),
+    path("settings/avatar/delete/", views.settings_avatar_delete, name="settings_avatar_delete"),
+]

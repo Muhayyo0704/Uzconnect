@@ -1,0 +1,21 @@
+<!doctype html><html lang="uz"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="stylesheet" href="/static/style.css">
+<title>Ro‘yxatdan o‘tish — UzConnect</title></head>
+<body class="auth-body">
+  <div class="auth-card">
+    <div class="brand-badge">UzConnect</div>
+    <h2>Yangi ID olish</h2>
+    {% if error %}<div class="err">{{ error }}</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <input name="username" placeholder="Yangi @login" required>
+      <input name="phone" type="tel" placeholder="+998 90 123 45 67 (ixtiyoriy)">
+      <input type="password" name="password" placeholder="Parol" required>
+      <button class="btn" type="submit">Yaratish</button>
+    </form>
+    <p class="mut">Akkauntingiz bormi? <a href="/login/">Kirish</a></p>
+  </div>
+</body></html>

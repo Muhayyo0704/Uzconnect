@@ -1,0 +1,9 @@
+<nav class="dock" aria-label="Menu">
+  <a class="logo" href="{% url 'home' %}" aria-label="UzConnect"><i>U</i></a>
+  <a class="nv {% if active == 'chat' %}on{% endif %}" href="{% url 'home' %}"><svg class="i"><use href="#i-chat"/></svg><span>{{ T.chats }}</span></a>
+  <a class="nv {% if active == 'videos' %}on{% endif %}" href="{% url 'videos' %}"><svg class="i"><use href="#i-film"/></svg><span>{{ T.videos }}</span></a>
+  <button class="nv add" id="addstory" type="button" aria-label="{{ T.story }}"><svg class="i"><use href="#i-plus"/></svg><span>{{ T.story }}</span></button>
+  <a class="nv {% if active == 'friends' %}on{% endif %}" href="{% url 'friends' %}"><svg class="i"><use href="#i-users"/></svg><span>{{ T.friends }}</span></a>
+  <a class="nv {% if active == 'live' %}on{% endif %}" href="{% url 'live_list' %}"><svg class="i"><use href="#i-live"/></svg><span>{{ T.live }}</span></a>
+  <a class="nv me {% if active == 'me' %}on{% endif %}" href="{% url 'settings' %}"><span class="av"><img src="{% url 'avatar' me_id %}" alt=""></span><span>{{ T.me }}</span></a>
+</nav>

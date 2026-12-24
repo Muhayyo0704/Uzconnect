@@ -1,0 +1,11 @@
+<nav class="dock" aria-label="Menu">
+  <a class="logo" href="{% url 'home' %}" aria-label="UzConnect"><img src="/static/icons/icon-192.png" alt="" width="44" height="44" style="border-radius:12px"></a>
+  <a class="nv {% if active == 'chat' %}on{% endif %}" href="{% url 'home' %}"><svg class="i"><use href="#i-chat"/></svg><span>{{ T.chats }}</span></a>
+  <a class="nv {% if active == 'feed' %}on{% endif %}" href="{% url 'feed' %}"><svg class="i"><use href="#i-eye"/></svg><span>Lenta</span></a>
+  <a class="nv {% if active == 'videos' %}on{% endif %}" href="{% url 'videos' %}"><svg class="i"><use href="#i-film"/></svg><span>Lenta</span></a>
+  <a class="nv {% if active == 'series' %}on{% endif %}" href="{% url 'series' %}"><svg class="i"><use href="#i-video"/></svg><span>Videolar</span></a>
+  <button class="nv add" id="addstory" type="button" aria-label="{{ T.story }}"><svg class="i"><use href="#i-plus"/></svg><span>{{ T.story }}</span></button>
+  <a class="nv {% if active == 'friends' %}on{% endif %}" href="{% url 'friends' %}"><svg class="i"><use href="#i-users"/></svg><span>{{ T.friends }}</span></a>
+  <a class="nv {% if active == 'live' %}on{% endif %}" href="{% url 'live_list' %}"><svg class="i"><use href="#i-live"/></svg><span>{{ T.live }}</span></a>
+  <a class="nv me {% if active == 'me' %}on{% endif %}" href="{% url 'settings' %}"><span class="av"><img src="{% url 'avatar' me_id %}" alt=""></span><span>{{ T.settings }}</span></a>
+</nav>

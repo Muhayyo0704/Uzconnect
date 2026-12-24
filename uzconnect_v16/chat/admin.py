@@ -1,0 +1,37 @@
+from django.contrib import admin
+from .models import Room, Message, Story, Live, Profile, Video, Friend
+admin.site.register(Friend)
+admin.site.register(Room)
+admin.site.register(Message)
+admin.site.register(Story)
+admin.site.register(Live)
+admin.site.register(Profile)
+admin.site.register(Video)
+
+import base64
+from datetime import timedelta
+from django.utils import timezone
+from django.utils.html import format_html
+from .models import Order, Profile
+
+
+@admin.action(description="To'lovni tasdiqlash (bankda pul tushganini tekshiring)")
+def approve(modeladmin, request, qs):
+    for o in qs.filter(approved__isnull=True):
+        now = timezone.now()
+        if o.kind != "ad":
+            p, _ = Profile.objects.get_or_create(user=o.user)
+            p.premium_until = max(p.premium_until or now, now) + timedelta(days=30 if o.kind == "month" else 365)
+            p.save(update_fields=["premium_until"])
+        o.approved = now
+        o.save(update_fields=["approved"])
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ("user", "kind", "created", "approved", "chek")
+    readonly_fields = ("chek", "approved")
+    actions = [approve]
+
+    def chek(self, o):
+        return format_html('<img width="220" src="data:{};base64,{}">', o.receipt_type, base64.b64encode(bytes(o.receipt)).decode())

@@ -1,7 +1,0 @@
-{% extends "base.html" %}{% load static %}{% block title %}Lenta — UzConnect{% endblock %}
-{% block bodyclass %}solo{% endblock %}{% block body %}<div id="shell">{% include "_dock.html" with active="feed" %}
-<main class="page"><header class="sh"><div class="brand">Lenta</div><a class="btn" href="{% url 'studio' %}">Video yozish</a></header>
-<div class="lenta">{% for l in lives %}<a class="post" href="{% url 'live_room' l.id %}"><b>🔴 @{{ l.host.username }} jonli efirda</b><p>{{ l.title }}</p></a>{% endfor %}
-{% for v in vids %}<article class="post"><a href="{% url 'profile' v.user.username %}"><b>@{{ v.user.username }}</b></a><p>{{ v.caption }}</p>
-<video src="{% url 'video_media' v.id %}" controls playsinline preload="metadata"></video>{% if v.user_id == request.user.id %}<button class="btn ghost vdel" type="button" data-id="{{ v.id }}">🗑 O‘chirish</button>{% endif %}</article>{% empty %}<p>Hali video yo‘q. Birinchi bo‘lib yozing.</p>{% endfor %}</div></main></div>{% endblock %}
-{% block scripts %}<script>document.querySelectorAll(".vdel").forEach((b) => (b.onclick = async () => { if (!confirm("Video butunlay o‘chirilsinmi?")) return; const r = await fetch("/video/" + b.dataset.id + "/delete/", { method: "POST", headers: { "X-CSRFToken": CSRF } }); if (r.ok) b.closest("article").remove(); }));</script><script src="{% static 'app.js' %}?v=31"></script><script src="{% static 'call.js' %}?v=31"></script><script src="{% static 'stories.js' %}?v=31"></script>{% endblock %}

@@ -1,5 +1,0 @@
-{% extends "base.html" %}{% load static %}{% block bodyclass %}solo{% endblock %}{% block body %}<div id="shell">{% include "_dock.html" with active="chat" %}
-<main class="page set"><header class="sh"><div class="brand">Ommaviy guruhlar</div></header>
-<form><input class="bioin" name="q" value="{{ q }}" placeholder="Guruh qidirish"></form>
-{% for r in rooms %}<section class="sc"><h3>{{ r.name }}</h3><p class="hint">{{ r.about }}</p><a class="btn" href="{% url 'join_named' r.slug r.invite %}">Ochish</a></section>{% empty %}<p class="hint">Ommaviy guruh topilmadi.</p>{% endfor %}</main></div>{% endblock %}
-{% block scripts %}<script src="{% static 'app.js' %}?v=38"></script><script src="{% static 'call.js' %}?v=38"></script>{% endblock %}

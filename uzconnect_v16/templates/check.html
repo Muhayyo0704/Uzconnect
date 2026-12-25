@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load static %}{% block body %}<main class="page set"><section class="sc"><h2>Aloqa tekshiruvi</h2>
+<p>Server rejimi: {% if asgi %}✅ to‘g‘ri (ASGI){% else %}❌ noto‘g‘ri: Start Command’da daphne bo‘lishi kerak{% endif %}</p>
+<p id="ws">Jonli aloqa (WebSocket): tekshirilmoqda…</p>
+<p>TURN server: {% if turn %}✅ ulangan{% else %}⚠️ yo‘q (mobil internetda video va ovoz o‘tmasligi mumkin){% endif %}</p></section></main>{% endblock %}
+{% block scripts %}<script src="{% static 'app.js' %}?v=36"></script><script src="{% static 'call.js' %}?v=36"></script><script>{
+const p = document.getElementById("ws"), s = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/notify/");
+let ok = false; const show = (t) => (p.textContent = "Jonli aloqa (WebSocket): " + t);
+s.onopen = () => { ok = true; show("✅ ishlayapti"); s.close(); };
+s.onclose = (e) => ok || show("❌ ulanmadi (kod " + e.code + ")");
+}</script>{% endblock %}

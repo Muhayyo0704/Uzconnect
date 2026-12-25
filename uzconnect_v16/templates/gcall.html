@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% load static %}{% block bodyclass %}livepage{% endblock %}{% block body %}
+<div class="gc" data-room="{{ room.id }}" data-sfu="{{ sfu|yesno:'1,0' }}"><p id="gst">{{ room.name }}</p><div id="grid"></div><div class="gbar">
+<button class="btn" id="mic">🎤 Yoniq</button><button class="btn" id="cam">📹 Yoniq</button><button class="btn" id="turn">🔄 Kamera</button>
+<a class="btn danger" href="{% url 'room' room.id %}">Chiqish</a></div></div>{% endblock %}
+{% block scripts %}{% if sfu %}<script src="{% static 'vendor/livekit-client.umd.js' %}?v=34"></script>{% endif %}<script src="{% static 'gcall.js' %}?v=34"></script>{% endblock %}

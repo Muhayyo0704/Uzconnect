@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load static %}{% block title %}{{ T.videos_title }} — UzConnect{% endblock %}
+{% block bodyclass %}solo reels{% endblock %}
+{% block body %}<div id="shell">
+{% include "_dock.html" with active="videos" %}
+<main class="page vpage">
+  <header class="vtop"><div class="brand">{{ T.videos_title }}{% if who %} <b>@{{ who }}</b>{% endif %}</div>
+    <button class="btn" id="addvideo" type="button"><svg class="i"><use href="#i-plus"/></svg> {{ T.add_video }}</button></header>
+  <div class="feed" id="feed">{% for v in items %}
+    <article class="reel" id="v-{{ v.id }}" data-id="{{ v.id }}">
+      <video src="{% url 'video_media' v.id %}" loop playsinline muted preload="metadata"></video>
+      <div class="rshade"></div>
+      <div class="rinfo"><a class="who2" href="{% url 'profile' v.user.username %}"><span class="av"><img src="{% url 'avatar' v.user_id %}" alt=""></span><b>@{{ v.user.username }}</b></a>{% if v.caption %}<p>{{ v.caption }}</p>{% endif %}</div>
+      <div class="racts">
+        <button class="ra like {% if v.liked %}liked{% endif %}" aria-label="{{ T.heart }}"><svg class="i"><use href="#i-heart"/></svg><span>{{ v.nl }}</span></button>
+        <button class="ra cm" aria-label="{{ T.comments }}"><svg class="i"><use href="#i-chat"/></svg><span>{{ v.nc }}</span></button>
+        <span class="ra vw" aria-label="{{ T.views_n }}"><svg class="i"><use href="#i-eye"/></svg><span>{{ v.views }}</span></span>
+        <button class="ra snd" aria-label="{{ T.sound }}"><svg class="i"><use href="#i-volx"/></svg></button>
+        {% if v.user_id == request.user.id %}<button class="ra del" aria-label="{{ T.delete }}"><svg class="i"><use href="#i-trash"/></svg></button>{% endif %}
+      </div>
+    </article>{% empty %}<div class="empty"><h2>{{ T.videos_title }}</h2><p>{{ T.no_videos }}</p></div>{% endfor %}
+  </div>
+</main></div>{% endblock %}
+{% block scripts %}<script src="{% static 'app.js' %}?v=36"></script><script src="{% static 'call.js' %}?v=36"></script><script src="{% static 'stories.js' %}?v=36"></script><script src="{% static 'videos.js' %}?v=36"></script>{% endblock %}

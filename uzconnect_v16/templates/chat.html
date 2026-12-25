@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% load static %}
+{% block bodyclass %}{% if current %}in-chat{% endif %}{% endblock %}
+{% block body %}<div id="shell">
+{% include "_dock.html" with active="chat" %}
+<aside id="side">
+  <header class="sh"><div class="brand"><img src="/static/icons/icon-192.png" alt="" width="34" height="34">UZCONNECT</div><a class="who" href="{% url 'profile' request.user.username %}">@{{ request.user.username }}</a></header>
+  <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="{{ T.search_ph }}" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <div id="res"></div>
+  <div id="stories" class="stories"></div>
+  <div class="seg tabs"><button type="button" data-t="0">👤 Chatlar</button><button type="button" data-t="1">👥 Guruhlar</button></div>
+  <div id="rooms">{% for it in items %}
+    <a class="room" data-room="{{ it.room.id }}" data-g="{{ it.room.is_group|yesno:'1,0' }}"{% if it.peer_id %} data-peer="{{ it.peer_id }}"{% endif %} href="{% url 'room' it.room.id %}"{% if current and it.room.id == current.id %} aria-current="page"{% endif %}>
+      <span class="av"><img src="{{ it.av }}" alt=""><i class="dot"></i></span>
+      <div class="ri"><b>{{ it.title }}</b><small>{% if it.last %}{{ it.last.sender.username }}: {% if it.last.text %}{{ it.last.text|truncatechars:34 }}{% else %}{{ T.photo }}{% endif %}{% else %}{{ T.no_msgs }}{% endif %}</small></div>
+      {% if it.unread %}<span class="badge">{{ it.unread }}</span>{% endif %}
+    </a>{% endfor %}
+  </div>
+  <details class="newg"><summary><svg class="i"><use href="#i-users"/></svg> {{ T.new_group }}</summary>
+    <form method="post" action="{% url 'group' %}">{% csrf_token %}
+      <input name="name" placeholder="{{ T.group_name }}" required>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="public" style="width:auto"> 🌍 Ommaviy guruh</label>
+      <input name="members" placeholder="{{ T.group_members }}" autocapitalize="none">
+      <button class="btn">{{ T.create }}</button></form></details>
+  <a class="btn ghost" href="{% url 'public_groups' %}" style="margin:8px">🌍 Ommaviy guruhlar</a>
+</aside>
+<main id="main">{% if current %}
+  <header class="mh"><a href="{% url 'home' %}" id="back" class="ico" aria-label="{{ T.back }}"><svg class="i"><use href="#i-back"/></svg></a>
+    {% if peer %}<a class="av" href="{% url 'profile' peer.name %}"{% else %}<span class="av"{% endif %}{% if peer %} data-peer="{{ peer.id }}"{% endif %}><img src="{{ cur_av }}" alt=""><i class="dot"></i>{% if peer %}</a>{% else %}</span>{% endif %}
+    <div class="ti" style="flex:1"><b>{{ title }}</b><small>{% if manageable %}{% if current.is_public %}🌍 Ommaviy guruh{% else %}🔒 Shaxsiy guruh{% endif %} {% endif %}<span id="pres"></span><span id="typing"></span></small></div>
+    {% if peer %}<div class="acts">
+      <button class="ico" data-call="audio" data-id="{{ peer.id }}" data-name="{{ peer.name }}" aria-label="{{ T.call_audio }}"><svg class="i"><use href="#i-phone"/></svg></button>
+      <button class="ico" data-call="video" data-id="{{ peer.id }}" data-name="{{ peer.name }}" aria-label="{{ T.call_video }}"><svg class="i"><use href="#i-video"/></svg></button>
+    </div>{% elif manageable %}<div class="acts">
+      <a class="ico" href="{% url 'group_call' current.id %}" aria-label="Guruh video qo‘ng‘irog‘i"><svg class="i"><use href="#i-video"/></svg></a>
+      <button class="ico" id="gmem" type="button" aria-label="{{ T.members }}" aria-haspopup="dialog"><svg class="i"><use href="#i-users"/></svg></button>
+    </div>{% endif %}<button type="button" class="ico" id="rmroom" aria-label="Chatni o‘chirish" data-msg="{% if not current.is_group %}Chat sizdan o‘chirilsinmi?{% elif current.owner_id == request.user.id %}Guruh HAMMA uchun butunlay o‘chirilsinmi?{% else %}Guruhdan chiqasizmi?{% endif %}">🗑</button></header>
+  {% if manageable %}<dialog id="gdlg" class="gdlg" aria-labelledby="gdlg-t">
+    <header><h3 id="gdlg-t">{{ T.members }} <small id="gcount"></small></h3><button class="ico" type="button" data-close aria-label="{{ T.back }}"><svg class="i"><use href="#i-x"/></svg></button></header>
+    <form id="gadd" hidden><input name="username" placeholder="{{ T.member_ph }}" autocapitalize="none" autocomplete="off" required aria-label="{{ T.add_member }}"><button class="btn">{{ T.add_member }}</button></form>
+    <p id="gerr" class="err" role="alert" hidden></p>
+    <ul id="glist" class="glist"></ul>
+    {% if is_admin %}<a class="btn block" href="{% url 'group_manage' current.id %}">Barcha boshqaruv</a><form method="post" action="{% url 'group_settings' current.id %}">{% csrf_token %}
+      <input name="name" placeholder="Yangi guruh nomi" maxlength="70"><button class="btn ghost" name="act" value="name">Nomni o‘zgartirish</button>
+      <button class="btn ghost block" name="act" value="lock">{% if current.only_admins %}Hammaga yozishga ruxsat berish{% else %}Faqat adminlar yozsin{% endif %}</button>
+      <button class="btn block" name="act" value="link">{% if current.invite %}Havolani yangilash{% else %}Taklif havolasi yaratish{% endif %}</button></form>
+      {% if current.invite %}<input class="bioin" readonly onclick="this.select()" value="{{ request.scheme }}://{{ request.get_host }}{% url 'join_named' current.slug current.invite %}">{% endif %}{% endif %}
+    <button class="btn ghost block danger" type="button" id="gleave" hidden>{{ T.leave }}</button>
+  </dialog>{% endif %}
+  {% if current.about %}<p class="hint" style="margin:0;padding:6px 14px">{{ current.about }}</p>{% endif %}
+  {% if current.pinned %}<p class="hint" style="margin:0;padding:8px 14px">📌 {{ current.pinned }} <button type="button" class="btn ghost" id="unpin">✕ Bekor qilish</button></p>{% endif %}
+  {% for x in messages %}<p class="hint" role="alert">{{ x }}</p>{% endfor %}
+  <div id="msgs" data-me="{{ request.user.username }}" data-admin="{{ is_admin|yesno:'1,0' }}" data-group="{{ current.is_group|yesno:'1,0' }}">{% for m in msgs %}
+    <div data-id="{{ m.id }}" data-d="{{ m.created|date:'j-F' }}" class="m {% if m.sender_id == request.user.id %}me{% endif %}">{% if current.is_group and m.sender_id != request.user.id %}<small>{{ m.sender.username }}</small>{% endif %}{% if m.has_image %}{% if m.kind == "video" %}<video src="{% url 'img' m.id %}" controls playsinline preload="none"></video>{% elif m.kind == "audio" %}<audio src="{% url 'img' m.id %}" controls preload="none"></audio>{% elif m.kind == "file" %}<a class="file" href="{% url 'img' m.id %}">📎 {{ m.filename }}</a>{% else %}<img src="{% url 'img' m.id %}" loading="lazy" alt="" onclick="window.open(this.src)">{% endif %}{% endif %}{% if m.text %}<span>{{ m.text }}</span>{% endif %}<time>{{ m.created|time:"H:i" }}</time>{% if m.sender_id == request.user.id or manageable and current.is_group %}<button type="button" class="mdel" aria-label="O‘chirish">🗑</button>{% endif %}</div>{% endfor %}</div>
+  <form id="f"><label class="att ico" title="{{ T.attach }}"><svg class="i"><use href="#i-clip"/></svg><input type="file" id="file" hidden></label><button type="button" class="ico" id="rec" aria-label="Ovozli xabar"><svg class="i"><use href="#i-mic"/></svg></button>
+    <input id="t" autocomplete="off" placeholder="{{ T.msg_ph }}" enterkeyhint="send"><button class="send" aria-label="{{ T.send }}"><svg class="i"><use href="#i-send"/></svg></button></form>
+  <script>window.ROOM={{ current.id }};document.getElementById("rmroom").onclick=async function(){if(!confirm(this.dataset.msg))return;const r=await fetch("/r/"+ROOM+"/remove/",{method:"POST",headers:{"X-CSRFToken":"{{ csrf_token }}"}});if(r.ok)location.href="/";else alert("O‘chirilmadi");};</script>
+{% else %}<div class="empty"><h2>{{ T.hello }}, @{{ request.user.username }}!</h2><p>{{ T.hello_sub }}</p></div>{% endif %}
+</main></div>{% endblock %}
+{% block scripts %}<script>(function(){const b=[...document.querySelectorAll(".tabs button")],r=document.getElementById("rooms");function show(t){r.dataset.tab=t;b.forEach(x=>x.classList.toggle("on",x.dataset.t===t));}b.forEach(x=>x.onclick=()=>show(x.dataset.t));const c=r.querySelector("[aria-current]");show(c?c.dataset.g:"0");})();</script><script src="{% static 'app.js' %}?v=38"></script><script src="{% static 'call.js' %}?v=38"></script><script src="{% static 'stories.js' %}?v=38"></script><script src="{% static 'chat.js' %}?v=38"></script>{% if manageable %}<script src="{% static 'group.js' %}?v=38"></script>{% endif %}{% endblock %}

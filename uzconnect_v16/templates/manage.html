@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load static %}{% block bodyclass %}solo{% endblock %}{% block body %}<div id="shell">{% include "_dock.html" with active="chat" %}
+<main class="page set"><header class="sh"><a href="{% url 'room' room.id %}">← Orqaga</a><div class="brand">{{ room.name }}</div></header>{% for x in messages %}<p class="hint" role="alert">{{ x }}</p>{% endfor %}
+<p class="hint">{% if room.is_public %}🌍 Ommaviy guruh{% else %}🔒 Shaxsiy guruh{% endif %} · {{ count }} a’zo</p>
+{% if can.add %}<form class="sc" method="post" action="{% url 'group_settings' room.id %}">{% csrf_token %}<h3>Taklif havolasi</h3>{% if room.invite %}<input class="bioin" readonly onclick="this.select()" value="{{ request.scheme }}://{{ request.get_host }}{% url 'join_named' room.slug room.invite %}">{% endif %}<button class="btn block" name="act" value="link">Yangi havola</button></form>{% endif %}
+{% if can.add %}<form class="sc" method="post" action="{% url 'group_settings' room.id %}">{% csrf_token %}<h3>Nomli havola</h3><input class="bioin" name="handle" maxlength="60" placeholder="masalan: dostlar" value="{{ room.handle|default:'' }}">
+{% if room.handle %}<input class="bioin" readonly onclick="this.select()" value="{{ request.scheme }}://{{ request.get_host }}{% url 'join_handle' room.handle %}">{% endif %}<button class="btn block" name="act" value="handle">Nomni band qilish</button></form>{% endif %}
+{% if can.ban %}<form class="sc" method="post" action="{% url 'group_settings' room.id %}">{% csrf_token %}<h3>Ruxsatlar</h3>
+<p><label><input type="checkbox" name="is_public" {% if room.is_public %}checked{% endif %}> Ommaviy guruh (1 000 000 gacha; shaxsiy 400 000 gacha)</label></p>
+<input class="bioin" name="about" maxlength="255" placeholder="Guruh tavsifi" value="{{ room.about }}">
+<p><label><input type="checkbox" name="links" {% if room.links %}checked{% endif %}> A’zolar havola yubora oladi</label></p>
+<p><label><input type="checkbox" name="media" {% if room.media %}checked{% endif %}> A’zolar rasm, video va fayl yubora oladi</label></p>
+<p><label><input type="checkbox" name="members_add" {% if room.members_add %}checked{% endif %}> A’zolar odam qo‘sha oladi</label></p>
+<label>Sekin rejim (soniya) <select name="slow">{% for s in slows %}<option {% if s == room.slow %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<button class="btn block" name="act" value="perms">Saqlash</button></form>{% endif %}
+{% if can.pin %}<form class="sc" method="post" action="{% url 'group_settings' room.id %}">{% csrf_token %}<h3>Qadalgan xabar</h3><input class="bioin" name="text" maxlength="500" value="{{ room.pinned }}"><button class="btn block" name="act" value="pin">Qadash</button></form>{% endif %}
+{% if can.admins %}{% for u, rights in admins %}<form class="sc" method="post" action="{% url 'group_settings' room.id %}">{% csrf_token %}<h3>Admin @{{ u.username }}</h3><input type="hidden" name="user" value="{{ u.id }}">
+{% for k, label, on in rights %}<p><label><input type="checkbox" name="right" value="{{ k }}" {% if on %}checked{% endif %}> {{ label }}</label></p>{% endfor %}<button class="btn block" name="act" value="rights">Huquqlarni saqlash</button></form>{% endfor %}{% endif %}
+{% if can.ban %}{% for u in banned %}<form class="sc" method="post" action="{% url 'group_settings' room.id %}">{% csrf_token %}<input type="hidden" name="user" value="{{ u.id }}">Chiqarilgan @{{ u.username }} <button class="btn ghost" name="act" value="unban">Blokdan chiqarish</button></form>{% endfor %}{% endif %}
+{% if owner %}<form class="sc" method="post" action="{% url 'group_settings' room.id %}">{% csrf_token %}<h3>Egalikni topshirish</h3><select class="bioin" name="user">{% for u in members %}<option value="{{ u.id }}">@{{ u.username }}</option>{% endfor %}</select><button class="btn ghost block" name="act" value="transfer">Topshirish</button></form>
+<form class="sc" method="post" action="{% url 'group_settings' room.id %}">{% csrf_token %}<p><label><input type="checkbox" required> Guruh va barcha xabarlar o‘chishiga roziman</label></p><button class="btn block danger" name="act" value="delete">Guruhni o‘chirish</button></form>{% endif %}
+</main></div>{% endblock %}
+{% block scripts %}<script src="{% static 'app.js' %}?v=36"></script><script src="{% static 'call.js' %}?v=36"></script>{% endblock %}

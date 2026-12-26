@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load static %}{% block bodyclass %}livepage{% endblock %}{% block body %}
+<div class="studio"><a href="{% url 'feed' %}">✕ Yopish</a><video id="v" playsinline autoplay muted></video><div class="lbottom"></div>
+<div class="row"><button class="btn ghost" id="flip" type="button">🔄 Old / orqa kamera</button><button class="btn ghost" id="snap" type="button">📸 Rasmni hikoyaga</button></div>
+<label>Musiqa (o‘zingizning faylingiz) <input type="file" id="music" accept="audio/*"></label>
+<input id="cap" placeholder="Izoh" maxlength="200"><button class="btn" id="go">Yozishni boshlash</button></div>{% endblock %}
+{% block scripts %}<script src="{% static 'fx.js' %}?v=47"></script><script src="{% static 'studio.js' %}?v=47"></script>{% endblock %}

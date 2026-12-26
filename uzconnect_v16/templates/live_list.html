@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load static %}{% block title %}{{ T.live_title }} — UzConnect{% endblock %}
+{% block bodyclass %}solo{% endblock %}
+{% block body %}<div id="shell">
+{% include "_dock.html" with active="live" %}
+<main class="page">
+  <header class="sh"><div class="brand">{{ T.live_title }}</div><a class="who" href="{% url 'profile' request.user.username %}">@{{ request.user.username }}</a></header>
+  <form class="lstart" method="post" action="{% url 'live_start' %}">{% csrf_token %}
+    <input name="title" maxlength="80" placeholder="{{ T.live_topic_ph }}">
+    <button class="btn live"><svg class="i"><use href="#i-live"/></svg> {{ T.start_live }}</button></form>
+  <h2 class="sec">{{ T.live_now }}</h2>
+  <div class="lgrid">{% for l in lives %}
+    <a class="lcard" href="{% url 'live_room' l.id %}"><span class="av"><img src="{% url 'avatar' l.host_id %}" alt=""></span>
+      <div class="ri"><b>{{ l.title }}</b><small>@{{ l.host.username }}</small></div><span class="pill live">LIVE</span></a>
+  {% empty %}<div class="empty small"><p>{{ T.nobody_live }}<br>{{ T.be_first }}</p></div>{% endfor %}</div>
+</main></div>{% endblock %}
+{% block scripts %}<script src="{% static 'app.js' %}?v=51"></script><script src="{% static 'call.js' %}?v=51"></script><script src="{% static 'stories.js' %}?v=51"></script>{% endblock %}

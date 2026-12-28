@@ -37,6 +37,30 @@ from .models import Invoice
 
 
 @login_required
+@require_POST
+def invoice_create(request):
+    currency = request.POST.get("currency", "USD").upper()
+    if currency not in ("USD", "UZS"):
+        currency = "USD"
+
+    amount = (
+        getattr(settings, "PREMIUM_PRICE_USD", "10.00")
+        if currency == "USD"
+        else getattr(settings, "PREMIUM_PRICE_UZS", "129000")
+    )
+    number = f"INV-{timezone.now().strftime('%Y%m%d%H%M%S')}-{request.user.id}"
+
+    invoice = Invoice.objects.create(
+        user=request.user,
+        number=number,
+        amount=amount,
+        currency=currency,
+        status="pending",
+    )
+    return redirect("invoice_detail", number=invoice.number)
+
+
+@login_required
 def invoice_detail(request, number):
     invoice = get_object_or_404(Invoice, number=number, user=request.user)
     return render(

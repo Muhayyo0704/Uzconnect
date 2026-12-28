@@ -388,3 +388,32 @@ class Davra(models.Model):
     guests = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="davra_invites", blank=True)
     ended = models.BooleanField(default=False)
     created = models.DateTimeField(auto_now_add=True)
+
+
+class Invoice(models.Model):
+    CURRENCY_CHOICES = (
+        ("USD", "USD"),
+        ("UZS", "UZS"),
+    )
+    STATUS_CHOICES = (
+        ("pending", "Pending"),
+        ("paid", "Paid"),
+        ("cancelled", "Cancelled"),
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="invoices",
+    )
+    number = models.CharField(max_length=64, unique=True)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency = models.CharField(max_length=3, choices=CURRENCY_CHOICES, default="USD")
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="pending")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.number} ({self.amount} {self.currency})"

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}{{ T.login }} — UzConnect{% endblock %}{% block bodyclass %}auth{% endblock %}
+{% block body %}<form method="post" class="card">{% csrf_token %}
+  <div class="brand big">uz<b>connect</b></div><p>{{ T.login_sub }}</p>
+  {% if form.errors %}<div class="err">{{ T.login_err }}</div>{% endif %}
+  <input name="username" placeholder="{{ T.username }}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+  <input name="password" type="password" placeholder="{{ T.password }}" autocomplete="current-password" required>
+  <button class="btn">{{ T.login }}</button><a href="{% url 'register' %}">{{ T.no_account }}</a>
+  <div class="langs"><a href="{% url 'set_lang' 'uz' %}">O'zbekcha</a><a href="{% url 'set_lang' 'ru' %}">Русский</a><a href="{% url 'set_lang' 'en' %}">English</a></div></form>{% endblock %}

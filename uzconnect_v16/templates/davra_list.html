@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<main class="pw"><a href="{% url 'live_list' %}">← Orqaga</a><h2>👥 Do‘stlar davrasi</h2>
+<p class="hint">Do‘stlar birga: kamerada 20 kishigacha.</p>
+<form class="sc" method="post">{% csrf_token %}<input class="bioin" name="title" maxlength="80" placeholder="Davra nomi"><select class="bioin" name="who"><option value="friends">Faqat do‘stlarim ko‘rsin</option><option value="all">Butun dunyo ko‘rsin</option></select><button class="btn block">Davra ochish</button></form>
+{% for r in rooms %}<a class="btn block ghost" href="{% url 'davra' r.id %}">{{ r.title }} · @{{ r.owner.username }}</a>{% empty %}<p class="hint">Hozircha ochiq davra yo‘q</p>{% endfor %}</main>{% endblock %}

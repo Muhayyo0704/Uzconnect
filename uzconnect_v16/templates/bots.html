@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<main class="pw"><a href="{% url 'settings' %}">← Sozlamalar</a><h2>🤖 UzConnect botlarim</h2>
+{% for m in messages %}<p class="hint">{{ m }}</p>{% endfor %}
+{% for b in bots %}<a class="btn block ghost" href="{% url 'bot_manage' b.id %}">@{{ b.user.username }} {% if b.active %}🟢{% else %}⚪{% endif %}</a>{% empty %}<p class="hint">Hali bot yo‘q</p>{% endfor %}
+<form class="sc" method="post" action="{% url 'bot_create' %}">{% csrf_token %}<h3>Yangi bot</h3><input class="bioin" name="name" placeholder="Nomi, masalan: dokon_bot" required><input class="bioin" name="hello" placeholder="Salomlashish xabari" required><button class="btn block">Yaratish</button></form></main>{% endblock %}

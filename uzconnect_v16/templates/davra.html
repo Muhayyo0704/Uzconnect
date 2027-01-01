@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load static %}{% block body %}<main class="pw" style="padding-bottom:40px">
+<a href="{% url 'davra_list' %}">← Chiqish</a><h3>{{ d.title }} · @{{ d.owner.username }}</h3>
+{% for m in messages %}<p class="hint">{{ m }}</p>{% endfor %}
+{% if owner %}<button type="button" class="btn block" onclick="document.getElementById('dset').scrollIntoView({behavior:'smooth'})">⚙️ Davra sozlamalari</button>{% endif %}
+<p class="hint" id="st">{% if not sfu %}Davra uchun LiveKit ulanmagan.{% endif %}</p>
+<div id="grid" class="dgrid"></div>
+<div class="dbar"><button class="btn" type="button" id="mic" hidden>🎤</button><button class="btn" type="button" id="cam" hidden>📷</button><button class="btn" type="button" id="like">❤️ <span id="n">{{ d.likes }}</span></button></div>
+<div id="chat"></div>
+{% if d.comments_on %}<form id="cf" class="dbar"><input class="bioin" id="ct" maxlength="300" placeholder="Izoh yozing…" autocomplete="off"><button class="btn">➤</button></form>{% else %}<p class="hint">Izohlar yopilgan</p>{% endif %}
+{% if owner %}<form id="dset" class="sc" method="post" action="{% url 'davra_edit' d.id %}">{% csrf_token %}<h3>Kameraga taklif qilish</h3><input class="bioin" name="username" placeholder="@login" required><button class="btn block" name="act" value="invite">Taklif qilish</button></form>
+{% for g in guests %}<form method="post" action="{% url 'davra_edit' d.id %}" class="pl">{% csrf_token %}<input type="hidden" name="username" value="{{ g.username }}">@{{ g.username }}<button class="btn ghost" name="act" value="remove">Chiqarish</button></form>{% endfor %}
+<form class="sc" method="post" action="{% url 'davra_edit' d.id %}">{% csrf_token %}<h3>Sozlamalar</h3><input class="bioin" name="title" value="{{ d.title }}" maxlength="80"><select class="bioin" name="who"><option value="friends">Faqat do‘stlar</option><option value="all" {% if d.public %}selected{% endif %}>Butun dunyo</option></select><label><input type="checkbox" name="comments" {% if d.comments_on %}checked{% endif %}> Izoh yozish ochiq</label><button class="btn block" name="act" value="save">Saqlash</button><button class="btn ghost block danger" name="act" value="end">Davrani yakunlash</button></form>{% endif %}
+</main>{% endblock %}
+{% block scripts %}{% if sfu %}<script src="{% static 'vendor/livekit-client.umd.js' %}?v=82"></script>{% endif %}<script>
+(()=>{const $=(i)=>document.getElementById(i),me="{{ request.user.username|escapejs }}";let room,ws,done=false;
+const open=()=>{ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws/davra/{{ d.id }}/");
+ws.onmessage=(e)=>{const m=JSON.parse(e.data);
+if(m.likes!==undefined)$("n").textContent=m.likes;
+if(m.text){const p=document.createElement("p");p.textContent="@"+m.user+": "+m.text;$("chat").appendChild(p);$("chat").scrollTop=1e6;}
+if(m.kick===me||m.joined===me||m.reload)location.reload();
+if(m.ended){done=true;if(room)room.disconnect();location.href="{% url 'davra_list' %}";}};
+ws.onclose=()=>{if(!done)setTimeout(open,2000);};};open();
+const send=(o)=>ws.readyState===1&&ws.send(JSON.stringify(o));
+$("like").onclick=()=>send({like:1});
+if($("cf"))$("cf").onsubmit=(e)=>{e.preventDefault();send({text:$("ct").value});$("ct").value="";};
+const tile=(track,name)=>{if(track.kind==="audio"){document.body.appendChild(track.attach());return;}const box=document.createElement("figure"),v=track.attach(),c=document.createElement("figcaption");c.textContent="@"+name;box.append(v,c);$("grid").appendChild(box);};
+const drop=(track)=>track.detach().forEach((el)=>(el.closest("figure")||el).remove());
+(async()=>{const L=window.LivekitClient;if(!L)return;
+const r=await fetch("{% url 'davra_token' d.id %}",{method:"POST",headers:{"X-CSRFToken":"{{ csrf_token }}"}});if(!r.ok)return $("st").textContent="Ulanib bo‘lmadi";
+const {token,url,publish}=await r.json();room=new L.Room({adaptiveStream:true,dynacast:true});
+room.on(L.RoomEvent.TrackSubscribed,(t,pub,p)=>tile(t,p.name));room.on(L.RoomEvent.TrackUnsubscribed,drop);
+room.on(L.RoomEvent.AudioPlaybackStatusChanged,()=>{if(!room.canPlaybackAudio){$("st").textContent="🔇 Ovozni yoqish uchun shu yozuvni bosing";$("st").onclick=()=>room.startAudio().then(()=>$("st").textContent="");}});
+try{await room.connect(url,token);if(publish){await room.localParticipant.setMicrophoneEnabled(true);await room.localParticipant.setCameraEnabled(true);
+room.localParticipant.videoTrackPublications.forEach((p)=>p.track&&tile(p.track,me));
+[["mic","isMicrophoneEnabled","setMicrophoneEnabled"],["cam","isCameraEnabled","setCameraEnabled"]].forEach(([id,is,set])=>{$(id).hidden=false;$(id).onclick=async()=>{const on=!room.localParticipant[is];await room.localParticipant[set](on);$(id).style.opacity=on?1:.4;};});}}
+catch(e){$("st").textContent="Kamera yoki mikrofonga ruxsat bering, so‘ng sahifani yangilang";}})();})();
+</script>{% endblock %}

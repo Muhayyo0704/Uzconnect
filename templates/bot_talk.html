@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<main class="pw"><a href="{% url 'bot_manage' bot.id %}">← Mijozlar</a>
+{% for m in msgs %}<div class="aim{% if m.sender_id == bot.user_id %} me{% endif %}">{{ m.text|default:"📎 fayl" }}</div>{% endfor %}
+{% if paused %}<form method="post">{% csrf_token %}<button class="btn ghost block" name="resume" value="1">🤖 Avto javobni qayta yoqish</button></form>{% endif %}
+<form method="post" class="dbar">{% csrf_token %}<input class="bioin" name="text" placeholder="Bot nomidan javob…" required autocomplete="off"><button class="btn">➤</button></form></main>{% endblock %}

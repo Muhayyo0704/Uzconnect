@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load static %}{% block body %}<main class="page set"><section class="sc"><h2>Aloqa tekshiruvi</h2>
+<p>Server rejimi: {% if asgi %}✅ to‘g‘ri (ASGI){% else %}❌ noto‘g‘ri: Start Command’da daphne bo‘lishi kerak{% endif %}</p>
+<p id="ws">Jonli aloqa (WebSocket): tekshirilmoqda…</p>
+<p>Redis: {{ redis }}</p>
+<p>Pochta kodi: {% if mail %}✅ yoqilgan{% else %}⚠️ o‘chiq (ro‘yxatdan o‘tish kodsiz){% endif %}</p>
+<p>Click: {% if click_missing %}❌ yetishmaydi: {{ click_missing|join:", " }}{% else %}✅ uchala kalit kiritilgan{% endif %}</p>
+<p>TURN server: {% if turn %}✅ ulangan{% else %}⚠️ yo‘q (mobil internetda video va ovoz o‘tmasligi mumkin){% endif %}</p></section>{% if turn %}<p><button type="button" id="tturn">🌐 TURN serverni sinash</button> <span id="turnout"></span></p>{{ ice|json_script:"ice-data" }}
+<script>document.getElementById("tturn").onclick=async()=>{const o=document.getElementById("turnout");o.textContent="tekshirilmoqda…";let ok=false;
+try{const pc=new RTCPeerConnection({iceServers:JSON.parse(document.getElementById("ice-data").textContent),iceTransportPolicy:"relay"});pc.createDataChannel("t");pc.onicecandidate=(e)=>{if(e.candidate)ok=true;};await pc.setLocalDescription(await pc.createOffer());
+setTimeout(()=>{o.textContent=ok?"✅ TURN ishlayapti":"❌ TURN javob bermadi: manzil, login yoki parol noto‘g‘ri";pc.close();},6000);}catch(e){o.textContent="❌ "+e.message;}};</script>{% endif %}
+<hr><p><b>Telefonni sinash</b></p>
+<p><button type="button" id="tcam">📷 Kamera va mikrofon</button> <button type="button" id="tloc">📍 Lokatsiya</button> <button type="button" id="tpush">🔔 Bildirishnoma</button></p>
+<p id="tout"></p><video id="tv" autoplay playsinline muted style="width:100%;max-width:320px"></video>
+<script>(()=>{const $=(i)=>document.getElementById(i),say=(t)=>($("tout").textContent=t);
+$("tcam").onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920}},audio:true});$("tv").srcObject=s;const v=s.getVideoTracks()[0].getSettings();say("✅ Kamera "+v.width+"×"+v.height+", mikrofon ruxsati bor");setTimeout(()=>s.getTracks().forEach((t)=>t.stop()),8000);}catch(e){say("❌ Kamera yoki mikrofon: "+e.name);}};
+$("tloc").onclick=()=>navigator.geolocation.getCurrentPosition((p)=>say("✅ Lokatsiya ishlayapti, aniqlik "+Math.round(p.coords.accuracy)+" m"),(e)=>say("❌ Lokatsiya: "+e.message));
+$("tpush").onclick=async()=>{try{if(await Notification.requestPermission()!=="granted")return say("❌ Bildirishnomaga ruxsat berilmadi");const r=await navigator.serviceWorker.ready;await r.showNotification("UzConnect",{body:"Sinov bildirishnomasi"});say("✅ Telefon bildirishnoma ko‘rsata oladi (serverdan push alohida: ikkinchi akkauntdan xabar yuboring)");}catch(e){say("❌ Bildirishnoma: "+e.message);}};})();</script>
+</main>{% endblock %}
+{% block scripts %}<script src="{% static 'app.js' %}?v=82"></script><script src="{% static 'call.js' %}?v=82"></script><script>{
+const p = document.getElementById("ws"), s = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/notify/");
+let ok = false; const show = (t) => (p.textContent = "Jonli aloqa (WebSocket): " + t);
+s.onopen = () => { ok = true; show("✅ ishlayapti"); s.close(); };
+s.onclose = (e) => ok || show("❌ ulanmadi (kod " + e.code + ")");
+}</script>{% endblock %}

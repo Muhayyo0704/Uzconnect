@@ -1,0 +1,5 @@
+{% load static %}<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UzConnect — kirish kodi</title>
+<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(160deg,#005aa9,#001f4d);color:#fff;font:16px system-ui;text-align:center}img{border-radius:24px}input,button{display:block;width:220px;margin:12px auto;padding:14px;border:0;border-radius:18px;font-size:20px;text-align:center}input{letter-spacing:14px}a,button.l{background:none;color:#8fe0ff;font-size:15px}</style></head><body><main>
+<img src="/static/icons/icon-192.png" width="96" height="96" alt="UzConnect"><h2>Kirish kodi</h2><p>{{ error }}</p>
+<form method="post">{% csrf_token %}<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" autofocus required><button>Ochish</button></form>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="l">Kodni unutdim (parol bilan kirish)</button></form></main></body></html>
